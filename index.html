@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ស្គាល់រុក្ខជាតិ</title>
+<style>
+body{font-family:"Kantumruy Pro","Khmer OS",system-ui,sans-serif;background:#f3f8f2;color:#1d2b1f;margin:0;padding:16px;line-height:1.8}
+main{max-width:520px;margin:auto}
+button,.pick{display:block;box-sizing:border-box;width:100%;font:inherit;border:0;border-radius:12px;padding:12px;margin:8px 0;background:#2e7d32;color:#fff;text-align:center;cursor:pointer}
+button:disabled{opacity:.5}
+#lang{width:auto;margin-left:auto;background:#dcebdc;color:#1d2b1f}
+img{max-width:100%;border-radius:12px}
+.card{background:#fff;border-radius:12px;padding:12px;margin:10px 0}
+input{width:100%;box-sizing:border-box;padding:10px;font:inherit}
+</style>
+</head>
+<body>
+<main>
+<button id="lang"></button>
+<h1 data-t="title"></h1>
+<p data-t="intro"></p>
+<label class="pick"><span data-t="photo"></span><input id="file" type="file" accept="image/jpeg,image/png" hidden></label>
+<button id="live" data-t="live"></button>
+<video id="video" playsinline muted hidden style="width:100%;border-radius:12px"></video>
+<img id="preview" hidden alt="">
+<button id="plant" data-t="plant" disabled></button>
+<button id="disease" data-t="disease" disabled></button>
+<button id="sound" data-t="sound"></button>
+<p id="voicenote"></p>
+<button id="call" data-t="call"></button>
+<button id="talk" data-t="talk"></button>
+<input id="q"><button id="send" data-t="send"></button>
+<div id="answer" class="card" style="white-space:pre-wrap" hidden></div>
+<p id="status"></p>
+<div id="out"></div>
+<details><summary data-t="settings"></summary>
+<p data-t="keyhelp"></p>
+<input id="key" type="password" placeholder="Pl@ntNet API key">
+<p data-t="gkeyhelp"></p>
+<input id="gkey" type="password" placeholder="Gemini API key">
+</details>
+</main>
+<script>
+const T={
+km:{call:"📞 ចាប់ផ្ដើម/បញ្ចប់ការហៅ",ended:"ការហៅបានបញ្ចប់",talk:"🎤 និយាយសួរ",send:"ផ្ញើសំណួរ",ask:"វាយសំណួរនៅទីនេះ...",gkeyhelp:"បញ្ចូលលេខកូដ Gemini API សម្រាប់សួរសំណួរ",listening:"កំពុងស្ដាប់... សូមនិយាយ",thinking:"កំពុងគិត...",nomic:"មិនអាចស្ដាប់បានទេ។ សូមវាយសំណួរជំនួសវិញ។",nophoto:"សូមបើកកាមេរ៉ា ឬជ្រើសរូបភាពសិន។",sound:"🔊 អានឱ្យស្ដាប់ (បើក/បិទ)",soundon:"សំឡេងបានបើក",soundoff:"សំឡេងបានបិទ",novoice:"ទូរស័ព្ទនេះមិនមានសំឡេងខ្មែរទេ ដូច្នេះវានឹងនិយាយជាភាសាអង់គ្លេស។",live:"🎥 បើក/បិទកាមេរ៉ាផ្ទាល់",nocam:"មិនអាចបើកកាមេរ៉ាបានទេ។ សូមអនុញ្ញាតឱ្យប្រើកាមេរ៉ា។",title:"ស្គាល់រុក្ខជាតិ",intro:"ថតរូបស្លឹក ផ្កា ឬផ្លែ ដើម្បីដឹងឈ្មោះរុក្ខជាតិ ឬជំងឺ។",photo:"📷 ថត ឬជ្រើសរូបភាព",plant:"🌿 រកឈ្មោះរុក្ខជាតិ",disease:"🔍 ពិនិត្យជំងឺ",settings:"ការកំណត់",keyhelp:"បញ្ចូលលេខកូដ API របស់ Pl@ntNet",wait:"កំពុងពិនិត្យ...",nokey:"សូមបញ្ចូលលេខកូដ API នៅក្នុងការកំណត់។",none:"រកមិនឃើញទេ។ សូមថតរូបឱ្យច្បាស់ជាងនេះ។",notplant:"នេះហាក់ដូចជាមិនមែនរុក្ខជាតិ ឬរូបមិនច្បាស់។ សូមថតស្លឹក ផ្កា ឬផ្លែ។",error:"មានបញ្ហា",sure:"ភាពប្រាកដ",warn:"លទ្ធផលអាចខុស។ កុំប្រើវាដើម្បីសម្រេចថារុក្ខជាតិអាចបរិភោគបាន។ ចំពោះជំងឺ សូមសួរអ្នកជំនាញកសិកម្មមុនប្រើថ្នាំ។",other:"English"},
+en:{call:"📞 Start/end call",ended:"Call ended",talk:"🎤 Ask by voice",send:"Send question",ask:"Type your question...",gkeyhelp:"Enter your Gemini API key to ask questions",listening:"Listening... speak now",thinking:"Thinking...",nomic:"Can't hear you. Please type your question instead.",nophoto:"Open the camera or choose a photo first.",sound:"🔊 Read aloud (on/off)",soundon:"Sound is on",soundoff:"Sound is off",novoice:"This device has no Khmer voice, so it will speak English.",live:"🎥 Live camera on/off",nocam:"Can't open the camera. Please allow camera access.",title:"Plant Finder",intro:"Photograph a leaf, flower or fruit to find the plant's name or a disease.",photo:"📷 Take or choose a photo",plant:"🌿 Identify plant",disease:"🔍 Check for disease",settings:"Settings",keyhelp:"Enter your Pl@ntNet API key",wait:"Checking...",nokey:"Please add your API key in Settings.",none:"Nothing found. Try a clearer photo.",notplant:"This doesn't look like a plant, or the photo is unclear. Try a leaf, flower or fruit.",error:"Something went wrong",sure:"Confidence",warn:"Results can be wrong. Never use them to decide whether a plant is safe to eat. For diseases, ask an agriculture expert before spraying.",other:"ខ្មែរ"}};
+// Add more Khmer names here (scientific name: Khmer name)
+const KH={"Mangifera indica":"ស្វាយ","Cocos nucifera":"ដូង","Oryza sativa":"ស្រូវ","Manihot esculenta":"ដំឡូងមី","Carica papaya":"ល្ហុង","Cymbopogon citratus":"ស្លឹកគ្រៃ"};
+const MIN_SCORE=0.2; // lower = accepts more photos
+const $=id=>document.getElementById(id);
+let lang="km",file=null,last=null,msg="";
+try{$("key").value=localStorage.getItem("key")||""}catch(e){}
+$("key").onchange=()=>{try{localStorage.setItem("key",$("key").value.trim())}catch(e){}};
+let soundOn=false;
+const kmVoice=()=>speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith("km"));
+function say(text,code,voice){
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang=code;if(voice)u.voice=voice;
+  speechSynthesis.speak(u);
+}
+function speakResult(){
+  if(!soundOn||!last)return;
+  const r=last.items[0],voice=lang==="km"&&kmVoice();
+  $("voicenote").textContent=lang==="km"&&!voice?T.km.novoice:"";
+  if(last.type!=="plant")return say(r.description||r.name,"en-US");
+  const s=r.species,sci=s.scientificNameWithoutAuthor,en=(s.commonNames||[])[0]||sci;
+  if(voice&&KH[sci])say(KH[sci],"km-KH",voice);else say(en,"en-US");
+}
+function render(){
+  const t=T[lang];document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+  $("lang").textContent=t.other;$("q").placeholder=t.ask;
+  $("status").textContent=msg?t[msg.split("|")[0]]+(msg.split("|")[1]?" ("+msg.split("|")[1]+")":""):"";
+  $("out").replaceChildren();
+  if(!last)return;
+  const add=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+  last.items.slice(0,3).forEach(r=>{
+    const card=add($("out"),"div","");card.className="card";
+    if(last.type==="plant"){
+      const s=r.species,sci=s.scientificNameWithoutAuthor;
+      add(card,"h3",(lang==="km"&&KH[sci])||(s.commonNames||[])[0]||sci);
+      add(card,"div",sci);
+    }else{
+      add(card,"h3",r.description||r.name);
+    }
+    add(card,"div",t.sure+": "+Math.round(r.score*100)+"%");
+  });
+  add($("out"),"p","⚠️ "+t.warn);
+}
+$("lang").onclick=()=>{lang=lang==="km"?"en":"km";render()};
+$("file").onchange=e=>{
+  stopLive();history=[];$("answer").hidden=true;
+  file=e.target.files[0]||null;last=null;msg="";
+  $("preview").hidden=!file;if(file)$("preview").src=URL.createObjectURL(file);
+  $("plant").disabled=$("disease").disabled=!file;render();
+};
+async function run(type){
+  const key=$("key").value.trim();last=null;
+  if(!key){msg="nokey";return render()}
+  msg="wait";render();$("plant").disabled=$("disease").disabled=true;
+  const send=async path=>{
+    const form=new FormData();form.append("images",file);
+    const res=await fetch(`https://my-api.plantnet.org/v2/${path}?lang=en&api-key=${encodeURIComponent(key)}`,{method:"POST",body:form});
+    if(res.status===404)return [];
+    if(!res.ok)throw res.status;
+    return (await res.json()).results;
+  };
+  try{
+    // Always check that it is a plant first (also before the disease check)
+    let items=await send("identify/all");
+    if(!items.length||items[0].score<MIN_SCORE){msg="notplant"}
+    else{
+      if(type==="disease")items=await send("diseases/identify");
+      msg=items.length?"":"none";if(items.length)last={type,items};
+    }
+  }catch(e){msg=typeof e==="number"?"error|"+e:"error"}
+  $("plant").disabled=$("disease").disabled=false;render();speakResult();
+}
+$("sound").onclick=()=>{
+  if(!window.speechSynthesis)return;
+  soundOn=!soundOn;speechSynthesis.cancel();
+  $("voicenote").textContent=soundOn?T[lang].soundon:T[lang].soundoff;
+  if(soundOn){say(" ","en-US");speakResult()}
+};
+$("plant").onclick=()=>run("plant");
+$("disease").onclick=()=>run("disease");
+// Live camera: sends a picture only when the phone is held still on something new
+let stream=null,timer=null,prev=null,sent=null,still=0,sentAt=0,busy=false;
+function stopLive(){
+  clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;$("video").hidden=true;
+}
+const small=document.createElement("canvas");small.width=small.height=32;
+const diff=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)n+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return n/(32*32*3)};
+async function tick(){
+  const v=$("video");if(busy||asking||!v.videoWidth)return;
+  const g=small.getContext("2d",{willReadFrequently:true});g.drawImage(v,0,0,32,32);
+  const now=g.getImageData(0,0,32,32).data;
+  still=prev&&diff(now,prev)<10?still+1:0;prev=now;
+  if(still<2||Date.now()-sentAt<4000||(sent&&diff(now,sent)<20))return;
+  busy=true;sent=now;sentAt=Date.now();
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  file=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
+  await run("plant");busy=false;
+  if(msg==="nokey"||msg.startsWith("error"))stopLive();
+}
+$("live").onclick=async()=>{
+  if(stream)return stopLive();
+  if(!$("key").value.trim()){msg="nokey";return render()}
+  try{
+    const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    if(stream){cam.getTracks().forEach(t=>t.stop());return}
+    stream=cam;$("video").srcObject=cam;$("video").hidden=false;$("preview").hidden=true;
+    await $("video").play();
+    prev=sent=null;still=0;msg="";last=null;render();timer=setInterval(tick,700);
+  }catch(e){stopLive();msg="nocam";render()}
+};
+// Ask questions about the plant (Gemini)
+try{$("gkey").value=localStorage.getItem("gkey")||""}catch(e){}
+$("gkey").onchange=()=>{try{localStorage.setItem("gkey",$("gkey").value.trim())}catch(e){}};
+const show=text=>{$("answer").hidden=false;$("answer").textContent=text};
+let history=[],asking=false;
+async function photo(){
+  const src=stream?$("video"):file?await createImageBitmap(file):null;
+  if(!src)return null;
+  const w=src.videoWidth||src.width,h=src.videoHeight||src.height,k=Math.min(1,1024/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=w*k;c.height=h*k;c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",0.8).split(",")[1];
+}
+async function ask(question){
+  const t=T[lang],key=$("gkey").value.trim();question=question.trim();
+  if(!question||asking)return;
+  if(!key)return show(t.gkeyhelp);
+  asking=true;let ok=false;
+  try{
+    const img=await photo();if(!img){show(t.nophoto);return}
+    show(t.thinking);
+    const name=last&&last.type==="plant"?last.items[0].species.scientificNameWithoutAuthor:"unknown";
+    const rules=`You are a friendly plant guide for young people in Cambodia. Reply in ${lang==="km"?"Khmer":"English"}, in plain text without markdown, under 120 words. Only discuss plants: if the photo or question is not about a plant, politely say you only help with plants. Give useful detail: name, uses, benefits, care, and dangers to people and animals. An identification app guessed: ${name}. It may be wrong. If you are not sure, say so. Never tell anyone a plant is safe to eat or to feed to animals based on a photo; tell them to ask a local expert.`;
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({
+      systemInstruction:{parts:[{text:rules}]},
+      contents:[...history,{role:"user",parts:[{inlineData:{mimeType:"image/jpeg",data:img}},{text:question}]}]})});
+    if(!res.ok)throw res.status;
+    const data=await res.json();
+    const text=(data.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("").trim();
+    if(!text)throw "empty";
+    history=[...history,{role:"user",parts:[{text:question}]},{role:"model",parts:[{text}]}].slice(-6);
+    show(text);ok=true;
+    if(window.speechSynthesis){
+      const voice=lang==="km"&&kmVoice();
+      if(lang==="en")say(text,"en-US");else if(voice)say(text,"km-KH",voice);
+    }
+  }catch(e){show(t.error+" ("+(e.message||e)+")")}
+  finally{asking=false}
+  return ok;
+}
+$("send").onclick=()=>ask($("q").value);
+$("talk").onclick=()=>{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R)return show(T[lang].nomic);
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  const r=new R();r.lang=lang==="km"?"km-KH":"en-US";
+  r.onresult=e=>{$("q").value=e.results[0][0].transcript;ask($("q").value)};
+  r.onerror=()=>show(T[lang].nomic);
+  show(T[lang].listening);r.start();
+};
+// Nonstop call: listen, answer out loud, listen again
+let calling=false,rec=null;
+function endCall(){
+  calling=false;if(rec)rec.abort();rec=null;
+  if(window.speechSynthesis)speechSynthesis.cancel();
+}
+async function quiet(){ // wait until it stops talking, so it doesn't hear itself
+  while(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))await new Promise(r=>setTimeout(r,300));
+}
+function listen(){
+  if(!calling)return;
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let heard="",failed=false;
+  rec=new R();rec.lang=lang==="km"?"km-KH":"en-US";
+  rec.onresult=e=>{heard=e.results[0][0].transcript};
+  rec.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted")failed=true};
+  rec.onend=async()=>{
+    if(!calling)return;
+    if(failed){endCall();return show(T[lang].nomic)}
+    if(heard){
+      $("q").value=heard;
+      if(!await ask(heard)){calling=false;return}
+      await quiet();
+    }
+    setTimeout(listen,400);
+  };
+  rec.start();
+}
+$("call").onclick=async()=>{
+  if(calling){endCall();return show(T[lang].ended)}
+  if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return show(T[lang].nomic);
+  if(!$("gkey").value.trim())return show(T[lang].gkeyhelp);
+  calling=true;
+  if(window.speechSynthesis)say(" ","en-US");
+  if(!stream&&!file&&$("key").value.trim())await $("live").onclick();
+  if(!calling)return;
+  show(T[lang].listening);listen();
+};
+render();
+</script>
+</body>
+</html>
