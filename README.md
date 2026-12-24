@@ -1,21 +1,13 @@
-# ស្គាល់រុក្ខជាតិ (AI Plant Detect)
+# ស្គាល់រុក្ខជាតិ (Plant Finder)
+Upload a photo of a plant -> the app tells you its name (Khmer / English) and can say it out loud.
 
-A web app in Khmer and English that identifies plants from a photo or live camera,
-checks for plant diseases (beta), and answers questions by text or voice.
+## How it works
+1. The user picks a photo (HTML file input).
+2. JavaScript sends the photo to the Pl@ntNet API (an AI that recognises plants).
+3. Pl@ntNet returns a list of guesses with scores. If the best score is below 0.2, we say "not a plant".
+4. We show the name. A Khmer name is looked up in the KH list by genus; otherwise we show English.
+5. The speaker button uses the browser's built-in speech (SpeechSynthesis).
 
-## Run it
-1. Put `index.html` on a web host (for example Netlify).
-2. Get a Pl@ntNet API key: https://my.plantnet.org
-   Turn on "expose my API key" and add your site's domain under "Authorized domains".
-3. Get a Gemini API key: https://aistudio.google.com/apikey
-4. Open the site and paste both keys in Settings (ការកំណត់).
-
-Voice features work best in Google Chrome. Khmer speech depends on the device.
-
-## Important
-- Never write API keys into the code or commit them to GitHub.
-- Results can be wrong. Do not eat a plant or feed it to animals based on this app.
-- Google's Gemini API terms require users to be 18 or older.
-
-## Credits
-Plant identification by Pl@ntNet. Answers by Google Gemini. Built with help from Claude.
+## Run
+Open index.html on a website (e.g. Netlify), paste your Pl@ntNet API key in Settings.
+Never put API keys in the code or on GitHub.
