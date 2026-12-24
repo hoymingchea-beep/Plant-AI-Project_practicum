@@ -9,6 +9,7 @@
   main{max-width:520px;margin:auto}
   button,.pick{display:block;box-sizing:border-box;width:100%;font:inherit;border:0;border-radius:12px;padding:12px;margin:8px 0;background:#2e7d32;color:#fff;text-align:center;cursor:pointer}
   button:disabled{opacity:.5;cursor:default}
+  [hidden]{display:none !important}
   #lang{width:auto;margin-left:auto;background:#dcebdc;color:#1d2b1f}
   img{max-width:100%;border-radius:12px}
   .card{background:#fff;border-radius:12px;padding:12px;margin:10px 0}
@@ -108,10 +109,12 @@ function displayName(){ return (lang==="km" && khmerName()) || englishName(); }
 $("lang").onclick = () => { lang = lang==="km" ? "en" : "km"; render(); };
 
 $("file").onchange = e => {
-  file = e.target.files[0] || null; result = null; msg = "";
-  $("preview").hidden = !file;
-  if (file) $("preview").src = URL.createObjectURL(file);
-  $("plant").disabled = !file;
+  const picked = e.target.files[0];
+  if (!picked) return;            // user cancelled: keep the current photo
+  file = picked; result = null; msg = "";
+  $("preview").hidden = false;
+  $("preview").src = URL.createObjectURL(file);
+  $("plant").disabled = false;
   render();
 };
 
